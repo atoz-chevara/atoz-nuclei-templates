@@ -42,7 +42,11 @@ jobs:
           if [ -z "$version" ]; then
             version="$(curl -fsSL -H "Authorization: Bearer ${GITHUB_TOKEN}" \
               https://api.github.com/repos/projectdiscovery/nuclei/releases/latest \
-              | grep -m1 '"tag_name"' | cut -d'"' -f4)"
+              | jq -r '.tag_name')"
+          fi
+          if [ -z "$version" ] || [ "$version" = "null" ]; then
+            echo "::error::Could not resolve the latest nuclei release"
+            exit 1
           fi
           echo "Installing nuclei ${version}"
           curl -fsSL -o /tmp/nuclei.zip \
