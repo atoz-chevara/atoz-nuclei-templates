@@ -1,0 +1,66 @@
+name: Validate templates
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "templates/**"
+      - ".github/workflows/validate.yml"
+  pull_request:
+    paths:
+      - "templates/**"
+      - ".github/workflows/validate.yml"
+  workflow_dispatch:
+  schedule:
+    # Weekly sanity run against the latest nuclei release (parser/validation changes)
+    - cron: "0 3 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  nuclei-validate:
+    name: nuclei -validate -t templates/
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install nuclei
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NUCLEI_VERSION: ${{ vars.NUCLEI_VERSION }}
+        run: |
+          set -euo pipefail
+          version="${NUCLEI_VERSION:-}"
+          if [ -z "$version" ]; then
+            version="$(curl -fsSL -H "Authorization: Bearer ${GITHUB_TOKEN}" \
+              https://api.github.com/repos/projectdiscovery/nuclei/releases/latest \
+              | grep -m1 '"tag_name"' | cut -d'"' -f4)"
+          fi
+          echo "Installing nuclei ${version}"
+          curl -fsSL -o /tmp/nuclei.zip \
+            "https://github.com/projectdiscovery/nuclei/releases/download/${version}/nuclei_${version#v}_linux_amd64.zip"
+          unzip -q /tmp/nuclei.zip -d /tmp/nuclei-bin
+          sudo install -m 0755 /tmp/nuclei-bin/nuclei /usr/local/bin/nuclei
+          nuclei -version
+
+      - name: List templates
+        run: |
+          set -euo pipefail
+          count="$(find templates -type f \( -name '*.yaml' -o -name '*.yml' \) | wc -l)"
+          echo "template files: ${count}"
+          find templates -type f \( -name '*.yaml' -o -name '*.yml' \) | sort
+          if [ "${count}" -eq 0 ]; then
+            echo "::error::No templates found under templates/"
+            exit 1
+          fi
+
+      - name: Validate
+        run: nuclei -validate -t templates/ -no-color
