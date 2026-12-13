@@ -5,6 +5,8 @@
 
 # atoz-nuclei-templates
 
+[![Validate templates](https://github.com/atoz-chevara/atoz-nuclei-templates/actions/workflows/validate.yml/badge.svg)](https://github.com/atoz-chevara/atoz-nuclei-templates/actions/workflows/validate.yml)
+
 Custom [Nuclei](https://github.com/projectdiscovery/nuclei) templates written while doing authorized security
 testing and CVE research. Every template here was validated against a real vulnerable build or a purpose-built
 lab — not just syntax-checked.

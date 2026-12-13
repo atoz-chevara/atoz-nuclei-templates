@@ -5,6 +5,8 @@
 
 # atoz-nuclei-templates
 
+[![Validate templates](https://github.com/atoz-chevara/atoz-nuclei-templates/actions/workflows/validate.yml/badge.svg)](https://github.com/atoz-chevara/atoz-nuclei-templates/actions/workflows/validate.yml)
+
 Template [Nuclei](https://github.com/projectdiscovery/nuclei) buatan sendiri, ditulis saat melakukan pengujian
 keamanan berizin dan riset CVE. Setiap template di sini divalidasi terhadap build rentan yang nyata atau lab
 yang dibuat khusus — bukan hanya lolos cek sintaks.
